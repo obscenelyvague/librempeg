@@ -739,6 +739,8 @@ SKIPHEADERS-$(CONFIG_SCALE_CUDA_FILTER)      += vf_scale_cuda.h
 TOOLS     = graph2dot
 TESTPROGS = drawutils filtfmts formats integral
 
+TESTPROGS-$(CONFIG_TMEDIAN_FILTER) += tmedian
+
 TOOLS-$(CONFIG_LIBZMQ) += zmqsend
 
 clean::
