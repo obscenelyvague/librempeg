@@ -2380,6 +2380,7 @@ int ff_mjpeg_decode_frame_from_buf(AVCodecContext *avctx, AVFrame *frame,
     int index;
     int ret = 0;
     int is16bit;
+    int scan_failed = 0;
 
     s->force_pal8 = 0;
 
@@ -2422,6 +2423,10 @@ redo_for_pal8:
         if (avctx->debug & FF_DEBUG_STARTCODE)
             av_log(avctx, AV_LOG_DEBUG, "startcode: %X\n", start_code);
 
+        if (scan_failed && start_code != EOI && start_code != SOS &&
+            start_code != DHT && start_code != DQT)
+            continue;
+
         /* process markers */
         if (start_code >= RST0 && start_code <= RST7) {
             av_log(avctx, AV_LOG_DEBUG,
@@ -2438,7 +2443,7 @@ redo_for_pal8:
                 return ret;
         } else if (start_code == DQT) {
             ret = ff_mjpeg_decode_dqt(s);
-            if (ret < 0)
+            if (ret < 0 && !scan_failed)
                 return ret;
         }
 
@@ -2473,7 +2478,8 @@ redo_for_pal8:
         case DHT:
             if ((ret = ff_mjpeg_decode_dht(s)) < 0) {
                 av_log(avctx, AV_LOG_ERROR, "huffman table decode error\n");
-                goto fail;
+                if (!scan_failed)
+                    goto fail;
             }
             break;
         case SOF0:
@@ -2570,9 +2576,12 @@ eoi_parser:
                 break;
             }
 
-            if ((ret = ff_mjpeg_decode_sos(s)) < 0 &&
-                (avctx->err_recognition & AV_EF_EXPLODE))
-                goto fail;
+            if ((ret = ff_mjpeg_decode_sos(s)) < 0) {
+                if (avctx->err_recognition & AV_EF_EXPLODE)
+                    goto fail;
+                scan_failed = 1;
+            } else
+                scan_failed = 0;
             break;
         case DRI:
             if ((ret = mjpeg_decode_dri(s)) < 0)
