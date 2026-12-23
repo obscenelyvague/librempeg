@@ -1098,6 +1098,9 @@ TESTPROGS = codecstring                                                 \
             seek                                                        \
             url                                                         \
             seek_utils
+EXTRALIBS += -lavfilter -lswscale -lavformat -lavcodec -lswresample -lavutil \
+             $(EXTRALIBS-avformat) $(EXTRALIBS-avcodec) $(EXTRALIBS-avfilter) \
+             $(EXTRALIBS-swscale) $(EXTRALIBS-swresample) $(EXTRALIBS-avutil)
 TESTPROGS-$(CONFIG_RTPDEC)               += rtpdec
 TESTPROGS-$(and $(CONFIG_AC3_PARSER),$(CONFIG_AC3_DECODER)) += parse_skip_samples
 #           async                                                       \

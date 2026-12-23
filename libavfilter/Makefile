@@ -736,6 +736,10 @@ SKIPHEADERS-$(CONFIG_SCALE_CUDA_FILTER)      += vf_scale_cuda.h
 TOOLS     = graph2dot
 TESTPROGS = drawutils filtfmts formats integral
 
+EXTRALIBS += -lavformat -lavcodec -lavfilter -lswscale -lswresample -lavutil \
+             $(EXTRALIBS-avformat) $(EXTRALIBS-avcodec) $(EXTRALIBS-avfilter) \
+             $(EXTRALIBS-swscale) $(EXTRALIBS-swresample) $(EXTRALIBS-avutil)
+
 TOOLS-$(CONFIG_LIBZMQ) += zmqsend
 
 clean::
