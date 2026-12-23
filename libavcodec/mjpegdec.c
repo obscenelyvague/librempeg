@@ -751,6 +751,18 @@ int ff_mjpeg_decode_sof(MJpegDecodeContext *s)
         if (s->avctx->pix_fmt == AV_PIX_FMT_PAL8)
             memset(s->picture_ptr->data[1], 0, 1024);
 
+        if (!s->avctx->hwaccel) {
+            int planes = av_pix_fmt_count_planes(s->avctx->pix_fmt);
+
+            for (i = 0; i < planes; i++) {
+                int h = s->picture_ptr->height;
+                if (i == 1 || i == 2)
+                    h = AV_CEIL_RSHIFT(h, s->pix_desc->log2_chroma_h);
+                memset(s->picture_ptr->data[i], 128,
+                       (size_t)s->picture_ptr->linesize[i] * h);
+            }
+        }
+
         for (i = 0; i < 4; i++)
             s->linesize[i] = s->picture_ptr->linesize[i];
 
