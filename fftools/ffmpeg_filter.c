@@ -3580,7 +3580,7 @@ static int prefilter_init(void *logctx, Prefilter *pf, const InputFilterPriv *if
                                      '=', ':');
             if (ret < 0)
                 return ret;
-        } else if (ifp->type == AVMEDIA_TYPE_AUDIO && av_dict_count(ofp->swr_opts)) {
+        } else if (ifp->ifilter.type == AVMEDIA_TYPE_AUDIO && av_dict_count(ofp->swr_opts)) {
             char *args;
             ret = av_dict_get_string(ofp->swr_opts, &args, '=', ':');
             if (ret < 0)
